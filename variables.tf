@@ -75,26 +75,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.datadog_monitors : (
-        length(v.user.name) != 0
+        length(v.user.name) >= 1 && length(v.user.name) <= 50
       )
     ])
-    error_message = "[from validate.DatadogUsersName: invalid when len(value) == 0]"
+    error_message = "must be between 1 and 50 characters"
   }
   validation {
     condition = alltrue([
       for k, v in var.datadog_monitors : (
-        length(v.user.name) <= 50
+        v.user.phone_number == null || (length(v.user.phone_number) >= 0 && length(v.user.phone_number) <= 40)
       )
     ])
-    error_message = "[from validate.DatadogUsersName: invalid when len(value) > 50]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.datadog_monitors : (
-        v.user.phone_number == null || (length(v.user.phone_number) <= 40)
-      )
-    ])
-    error_message = "[from validate.DatadogMonitorsPhoneNumber: invalid when len(value) > 40]"
+    error_message = "must be between 0 and 40 characters"
   }
   validation {
     condition = alltrue([
@@ -104,6 +96,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
