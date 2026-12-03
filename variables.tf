@@ -51,6 +51,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.datadog_monitors : (
+        can(regex("^[a-zA-Z0-9_-]{2,32}$", v.name))
+      )
+    ])
+    error_message = "must be between 2 and 32 characters in length, can only contain alphanumeric characters, underscore and hyphen symbols"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitors : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -75,10 +83,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.datadog_monitors : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitors : (
+        v.identity == null || (contains(["SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitors : (
         length(v.user.name) >= 1 && length(v.user.name) <= 50
       )
     ])
     error_message = "must be between 1 and 50 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.datadog_monitors : (
+        can(regex("^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$", v.user.email))
+      )
+    ])
+    error_message = "expected value not match regular expression"
   }
   validation {
     condition = alltrue([
@@ -96,6 +128,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
